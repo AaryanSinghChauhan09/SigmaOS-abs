@@ -290,6 +290,53 @@ pub fn plan_repo(root: &Path) -> Result<BuildPlan, AbsError> {
     build_order(&pkgs)
 }
 
+impl BuildPlan {
+    /// Render the `makepkg` invocation for one build unit.
+    ///
+    /// Mirrors abs: each package builds in its own directory with
+    /// `--syncdeps --noconfirm` so repo deps resolve from the configured
+    /// pacman repos.
+    pub fn makepkg_command(&self, unit: &BuildUnit, extra_args: &[&str]) -> String {
+        let mut cmd = String::from("makepkg -si --noconfirm");
+        for a in extra_args {
+            cmd.push(' ');
+            cmd.push_str(a);
+        }
+        format!("cd {} && {}", shell_quote(&unit.dir), cmd)
+    }
+
+    /// Ordered list of per-unit makepkg commands.
+    pub fn makepkg_commands(&self, extra_args: &[&str]) -> Vec<String> {
+        self.order
+            .iter()
+            .map(|u| self.makepkg_command(u, extra_args))
+            .collect()
+    }
+
+    /// Render a runnable shell script that builds the whole repo in
+    /// dependency order and then adds artifacts to `repo_dir` via
+    /// `repo-add` (the Arch devtools workflow).
+    pub fn render_build_script(&self, repo_dir: &Path, extra_args: &[&str]) -> String {
+        let mut s = String::from("#!/bin/sh\nset -eu\n\n");
+        for unit in &self.order {
+            s.push_str(&self.makepkg_command(unit, extra_args));
+            s.push('\n');
+            // repo-add runs per package dir, matching abs behavior.
+            s.push_str(&format!(
+                "repo-add {} {}/*.pkg.tar.*\n\n",
+                shell_quote(repo_dir),
+                shell_quote(&unit.dir)
+            ));
+        }
+        s
+    }
+}
+
+/// Single-quote a path for POSIX sh.
+fn shell_quote(p: &Path) -> String {
+    format!("'{}'", p.display().to_string().replace('\'', "'\\''"))
+}
+
 impl fmt::Display for BuildUnit {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} ({})", self.pkgname, self.dir.display())
@@ -467,5 +514,58 @@ checkdepends=()
         assert_eq!(plan.order.len(), 1);
         assert!(plan.order[0].repo_deps.is_empty());
         assert_eq!(plan.roots, vec!["solo"]);
+    }
+
+    #[test]
+    fn makepkg_commands_follow_order() {
+        // Arrange
+        let a = Pkgbuild {
+            dir: PathBuf::from("/repo/a"),
+            pkgname: "a".into(),
+            pkgbase: "a".into(),
+            version: String::new(),
+            depends: vec![],
+            makedepends: vec![],
+            checkdepends: vec![],
+        };
+        let b = Pkgbuild {
+            dir: PathBuf::from("/repo/b"),
+            pkgname: "b".into(),
+            pkgbase: "b".into(),
+            version: String::new(),
+            depends: vec!["a".into()],
+            makedepends: vec![],
+            checkdepends: vec![],
+        };
+        let plan = build_order(&[b, a]).unwrap();
+        // Act
+        let cmds = plan.makepkg_commands(&[]);
+        // Assert
+        assert_eq!(cmds.len(), 2);
+        assert!(cmds[0].contains("/repo/a"));
+        assert!(cmds[1].contains("/repo/b"));
+        assert!(cmds[0].contains("makepkg -si --noconfirm"));
+    }
+
+    #[test]
+    fn render_build_script_has_repo_add_per_package() {
+        // Arrange
+        let a = Pkgbuild {
+            dir: PathBuf::from("/repo/a b"),
+            pkgname: "a".into(),
+            pkgbase: "a".into(),
+            version: String::new(),
+            depends: vec![],
+            makedepends: vec![],
+            checkdepends: vec![],
+        };
+        let plan = build_order(&[a]).unwrap();
+        // Act
+        let script = plan.render_build_script(Path::new("/srv/repo"), &[]);
+        // Assert
+        assert!(script.starts_with("#!/bin/sh\nset -eu"));
+        assert!(script.contains("repo-add '/srv/repo' '/repo/a b'/*.pkg.tar.*"));
+        // Path with space is single-quoted.
+        assert!(script.contains("'/repo/a b'"));
     }
 }
