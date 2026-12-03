@@ -1,0 +1,25 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
+[component]
+name = "sigmaos-abs"
+kind = "build-system"
+version = "0.1.0"
+format = "cargo"
+id = "sigmaos-abs"
+license = "GPL-3.0-or-later"
+description = "Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends, topological build order with cycle detection"
+
+[component.metadata]
+category = "packaging"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["abs", "pkgs", "build"]
+depends_on = []
+
+[maturity]
+status = "Beta"
+test_evidence = "unit tests in src/lib.rs"
