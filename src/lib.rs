@@ -297,7 +297,7 @@ impl BuildPlan {
     /// `--syncdeps --noconfirm` so repo deps resolve from the configured
     /// pacman repos.
     pub fn makepkg_command(&self, unit: &BuildUnit, extra_args: &[&str]) -> String {
-        let mut cmd = String::from("makepkg -si --noconfirm");
+        let mut cmd = String::from("sigmaos-makepkg -si --noconfirm");
         for a in extra_args {
             cmd.push(' ');
             cmd.push_str(a);
@@ -323,7 +323,7 @@ impl BuildPlan {
             s.push('\n');
             // repo-add runs per package dir, matching abs behavior.
             s.push_str(&format!(
-                "repo-add {} {}/*.pkg.tar.*\n\n",
+                "sigmaos-repo-add {} {}/*.pkg.tar.*\n\n",
                 shell_quote(repo_dir),
                 shell_quote(&unit.dir)
             ));
@@ -544,7 +544,7 @@ checkdepends=()
         assert_eq!(cmds.len(), 2);
         assert!(cmds[0].contains("/repo/a"));
         assert!(cmds[1].contains("/repo/b"));
-        assert!(cmds[0].contains("makepkg -si --noconfirm"));
+        assert!(cmds[0].contains("sigmaos-makepkg -si --noconfirm"));
     }
 
     #[test]
@@ -564,7 +564,7 @@ checkdepends=()
         let script = plan.render_build_script(Path::new("/srv/repo"), &[]);
         // Assert
         assert!(script.starts_with("#!/bin/sh\nset -eu"));
-        assert!(script.contains("repo-add '/srv/repo' '/repo/a b'/*.pkg.tar.*"));
+        assert!(script.contains("sigmaos-repo-add '/srv/repo' '/repo/a b'/*.pkg.tar.*"));
         // Path with space is single-quoted.
         assert!(script.contains("'/repo/a b'"));
     }
