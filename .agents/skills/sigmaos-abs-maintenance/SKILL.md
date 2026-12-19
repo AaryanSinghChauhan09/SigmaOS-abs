@@ -1,6 +1,6 @@
 ---
 name: sigmaos-abs-maintenance
-description: Maintain SigmaOS-abs (packaging): Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends, topological build order with cycle detection
+description: "Maintain SigmaOS-abs (packaging): Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends, topological build order with cycle detection"
 ---
 
 # SigmaOS-abs Maintenance & Parity Skill
