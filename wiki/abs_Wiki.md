@@ -6,7 +6,7 @@ Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends,
 
 SigmaOS-abs is a SigmaOS component. **Kind:** build-system · **Category:** packaging
 
-**Provides:** `abs` `pkgs` `build`
+**Provides:** `abs`, `pkgs`, `build`
 
 **Depends on:** (none)
 
