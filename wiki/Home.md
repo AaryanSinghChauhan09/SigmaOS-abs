@@ -4,7 +4,7 @@ Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends,
 
 ## Overview
 
-`SigmaOS-abs` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-abs` — Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends, topological build order with cycle detection. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
