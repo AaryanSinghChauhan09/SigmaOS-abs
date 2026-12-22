@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-abs
 - **Description:** Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends, topological build order with cycle detection
-- **Implementation:** Rust — 2 source file(s), ~691 LOC + 1 shell script(s), ~77 LOC
+- **Implementation:** Rust — 2 source file(s), ~691 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** Beta
 - **Tests:** no `tests/` dir · **CI workflows:** 1
-- **Last commit:** docs: normalize provides formatting to generator convention (2026-12-22)
+- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
