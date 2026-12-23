@@ -8,6 +8,7 @@ kind = "build-system"
 version = "0.1.0"
 format = "cargo"
 id = "sigmaos-abs"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "Arch-style repo build orchestrator: scan PKGBUILD tree, extract pkgname/depends, topological build order with cycle detection"
 
