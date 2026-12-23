@@ -4,7 +4,7 @@
 - **Kind:** build-system
 - **Language:** Rust · **Maturity:** Beta
 - **Implementation:** Rust crate — 2 source file(s), ~691 non-empty LOC
-- **Tests:** none detected
+- **Tests:** inline/unit tests detected
 - **Provides:** `abs`, `pkgs`, `build`
 
 ## CLI
