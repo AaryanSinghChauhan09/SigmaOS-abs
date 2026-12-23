@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-abs"
+name = "SigmaOS-abs"
 kind = "build-system"
 version = "0.1.0"
 format = "cargo"
