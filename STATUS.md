@@ -63,6 +63,22 @@ Architectural and reliability patterns inspired by mature open-source components
 2. Enforce cryptographic signature + SHA-256/BLAKE3 manifest verification across all build and install pipelines.
 3. Wire reproducible chroot/container builds and QEMU boot/install smoke tests into CI.
 
+### 4.3 Debian-Track Readiness (Debian/Mint-style stability)
+
+`sigmaos-abs` provides Arch-style repo build orchestration used by Debian-track packaging flows:
+
+- [ ] Signed `.deb` publish into `trixie-sigmaos` via `SigmaOS-pkgs-deb/scripts/publish-deb.sh` (maintainer GPG key `SIGMAOS_DEB_SIGN_KEY` from CI secrets).
+- [ ] Repo served over HTTPS at `SIGMAOS_DEB_REPO_URL`; referenced when building the Debian live image.
+- [ ] Installed-system verification on clean trixie: `apt install sigmaos-abs`; `piuparts` install/upgrade and `autopkgtest` smoke green in CI.
+- [ ] abs topological build-order and PKGBUILD extraction verified against Debian `dpkg-source`/debuild semantics on trixie.
+
+### 4.4 Maintenance & R&D (Debian-like stability)
+
+- Track Debian `dpkg-source`/debuild stable releases and backport safe build-orchestration semantics compatible with SigmaOS identity.
+- Maintain a compatibility matrix: every abs command vs. Debian build-tool reference behavior, with exit-code fidelity notes.
+- Regression watch: run abs tests on every Debian point release in CI; record results in `wiki/Regression-matrix.md`.
+- Research: reproducible build-order output for deterministic package-build fixtures.
+
 <!-- sigmaos-whats-next:begin -->
 
 ## What's next
